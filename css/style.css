@@ -10,6 +10,9 @@ body {
   line-height: 1.5;
   color: #2c2523;
   background-color: #faf6f0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 img {
@@ -20,15 +23,49 @@ img {
 .site-header {
   background-color: #e8a598;
   color: #ffffff;
-  padding: 24px;
+  padding: 20px 24px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
 .site-header h1 {
-  margin: 0;
+  margin: 0 0 12px 0;
   font-size: 2.2rem;
   font-weight: 700;
+}
+
+/* Навігаційне меню SPA */
+.spa-nav {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.18);
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.nav-link.active {
+  background-color: #b54f40;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.app-container {
+  flex: 1;
+  width: 100%;
 }
 
 .site-footer {
@@ -48,7 +85,7 @@ img {
   gap: 24px;
 }
 
-main {
+.main-column {
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -120,18 +157,12 @@ select:focus {
   box-shadow: 0 4px 12px rgba(181, 79, 64, 0.35);
 }
 
-.btn-submit:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(181, 79, 64, 0.2);
-}
-
 .wishlist-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
 }
 
-/* Плавна поява карток через @keyframes */
 @keyframes cardFadeIn {
   from {
     opacity: 0;
@@ -165,6 +196,18 @@ select:focus {
   color: #2c2523;
   font-size: 1.1rem;
   font-weight: 500;
+}
+
+.wish-title-link {
+  color: #2c2523;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.wish-title-link:hover {
+  color: #b54f40;
+  text-decoration: underline;
 }
 
 .wish-price {
@@ -233,23 +276,10 @@ select:focus {
   color: #ffffff;
 }
 
-.btn-reload:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .status-message {
   margin-bottom: 16px;
   font-weight: 600;
   font-size: 0.95rem;
-}
-
-.status-loading {
-  color: #b26a00;
-  background-color: #fef3e2;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border-left: 4px solid #b26a00;
 }
 
 .status-error {
@@ -260,21 +290,13 @@ select:focus {
   border-left: 4px solid #b54f40;
 }
 
-.status-info {
-  color: #2d6a4f;
-  background-color: #eaf4ed;
-  padding: 10px 14px;
-  border-radius: 8px;
-  border-left: 4px solid #2d6a4f;
-}
-
 .wish-card.is-purchased {
-  opacity: 0.78;
+  opacity: 0.82;
   background-color: #f4f7f5;
   border-color: #cde0d5;
 }
 
-.wish-card.is-purchased h3 {
+.wish-card.is-purchased h3 a {
   text-decoration: line-through;
   color: #594e49;
 }
@@ -298,21 +320,35 @@ select:focus {
   cursor: pointer;
 }
 
-.wish-link {
-  font-size: 0.85rem;
-  color: #b54f40;
-  text-decoration: underline;
-  font-weight: 500;
-  align-self: flex-start;
+.card-actions-row {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.wish-link:hover {
-  color: #9a3f32;
+.btn-details {
+  display: inline-block;
+  text-decoration: none;
+  background-color: #f7ebe6;
+  color: #b54f40;
+  border: 1px solid #e8a598;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.btn-details:hover {
+  background-color: #b54f40;
+  color: #ffffff;
 }
 
 .btn-delete {
-  margin-top: auto;
-  align-self: flex-start;
   background-color: transparent;
   color: #8c7b75;
   border: 1px solid #dcd0ca;
@@ -330,18 +366,10 @@ select:focus {
   border-color: #e8a598;
 }
 
-/* ==========================================================================
-   Практична робота №12: CSS-анімація прогрес-бару «Накопичено на купівлю»
-   ========================================================================== */
+/* Прогрес-бар із Практичної №12 */
 @keyframes pulseReady {
-  0%, 100% {
-    transform: scale(1);
-    box-shadow: 0 0 0 rgba(45, 106, 79, 0);
-  }
-  50% {
-    transform: scale(1.03);
-    box-shadow: 0 0 8px rgba(45, 106, 79, 0.45);
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
 }
 
 .wish-progress-section {
@@ -390,18 +418,11 @@ select:focus {
   background-color: #2d6a4f;
 }
 
-/* Блок керування накопиченнями в сайдбарі */
 .savings-box {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid #e4d3ca;
   text-align: left;
-}
-
-.savings-label {
-  font-size: 0.9rem;
-  color: #2c2523;
-  margin-bottom: 6px;
 }
 
 .savings-input {
@@ -425,7 +446,6 @@ select:focus {
   font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .btn-quick-save {
@@ -434,30 +454,10 @@ select:focus {
   border: 1px solid #b7d8c4;
 }
 
-.btn-quick-save:hover {
-  background-color: #2d6a4f;
-  color: #ffffff;
-}
-
 .btn-quick-reset {
   background-color: #ffffff;
   color: #8c7b75;
   border: 1px solid #dcd0ca;
-}
-
-.btn-quick-reset:hover {
-  background-color: #fde8e5;
-  color: #b54f40;
-}
-
-.overall-progress-wrap {
-  margin-top: 8px;
-}
-
-.purchased-stats {
-  margin-top: 10px;
-  font-size: 0.9rem;
-  color: #594e49;
 }
 
 .summary-aside {
@@ -479,6 +479,72 @@ select:focus {
   color: #b54f40;
   display: block;
   margin-top: 6px;
+}
+
+/* Сторінка деталей товару (/wishes/:id) та 404 */
+.single-page-wrap {
+  max-width: 760px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.detail-card {
+  background-color: #ffffff;
+  border: 1px solid #ebdcd5;
+  border-radius: 14px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: cardFadeIn 0.35s ease-out;
+}
+
+.detail-card h2 {
+  margin: 0;
+  font-size: 1.7rem;
+  color: #2c2523;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.detail-url-box {
+  padding: 12px 14px;
+  background-color: #faf6f0;
+  border-radius: 8px;
+  border: 1px solid #ebdcd5;
+  word-break: break-all;
+}
+
+.detail-url-box a {
+  color: #b54f40;
+  font-weight: 600;
+}
+
+.btn-back {
+  display: inline-block;
+  align-self: flex-start;
+  text-decoration: none;
+  background-color: #b54f40;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.btn-back:hover {
+  background-color: #9a3f32;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: #594e49;
 }
 
 @media (min-width: 600px) {

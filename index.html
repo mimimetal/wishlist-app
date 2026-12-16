@@ -3,120 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Список бажань (CSS Анімація + IndexedDB)</title>
+    <title>Список бажань (SPA + Клієнтський роутер)</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
 
     <header class="site-header">
         <h1>Список бажань</h1>
+        <!-- Навігаційне меню SPA з атрибутом data-link -->
+        <nav class="spa-nav" aria-label="Головна навігація">
+            <a href="#/" data-link class="nav-link" data-route="/">🏠 Усі бажання</a>
+            <a href="#/purchased" data-link class="nav-link" data-route="/purchased">✅ Придбані</a>
+        </nav>
     </header>
 
-    <div id="app" class="app-layout">
-        <main>
-            <section class="form-section">
-                <h2>Додати бажання</h2>
-                <form @submit.prevent="addWish">
-                    <div class="form-group">
-                        <label for="wish-title">Назва бажання</label>
-                        <input type="text" id="wish-title" v-model.trim="newTitle" required placeholder="Наприклад: Бездротова мишка">
-                    </div>
-                    <div class="form-group">
-                        <label for="wish-price">Ціна (грн)</label>
-                        <input type="number" id="wish-price" v-model.number="newPrice" required min="0" placeholder="1500">
-                    </div>
-                    <div class="form-group">
-                        <label for="wish-url">Посилання на товар (необов'язково)</label>
-                        <input type="url" id="wish-url" v-model.trim="newUrl" placeholder="https://rozetka.com.ua/...">
-                    </div>
-                    <div class="form-group">
-                        <label for="wish-priority">Пріоритет:</label>
-                        <select id="wish-priority" v-model="newPriority">
-                            <option value="високий">Високий</option>
-                            <option value="середній">Середній</option>
-                            <option value="низький">Низький</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn-submit">Додати у список</button>
-                </form>
-            </section>
-
-            <section class="wishes-section">
-                <div class="section-header-row">
-                    <h2>Мої бажання</h2>
-                    <button type="button" class="btn-reload" :disabled="isLoading" @click="loadFromAPI">
-                        🔄 Імпортувати з API
-                    </button>
-                </div>
-
-                <div v-if="isLoading" class="status-message status-loading">
-                    ⏳ Завантаження даних...
-                </div>
-                <div v-else-if="errorMessage" class="status-message status-error">
-                    ⚠️ {{ errorMessage }}
-                </div>
-                <div v-else-if="infoMessage" class="status-message status-info">
-                    💾 {{ infoMessage }}
-                </div>
-
-                <div id="wishlist" class="wishlist-grid">
-                    <wish-item
-                        v-for="wish in wishes"
-                        :key="wish.id"
-                        :id="wish.id"
-                        :item-title="wish.title"
-                        :price="wish.price"
-                        :priority="wish.priority"
-                        :url="wish.url"
-                        :purchased="wish.purchased"
-                        :saved-amount="savedAmount"
-                        @toggle="toggleWish"
-                        @remove="removeWish"
-                    ></wish-item>
-                </div>
-            </section>
-        </main>
-
-        <aside class="summary-aside">
-            <h2>Підсумок</h2>
-            <p>Загальна вартість бажань: <strong>{{ totalPrice }} грн</strong></p>
-            <p class="purchased-stats">Придбано: {{ purchasedCount }} з {{ wishes.length }}</p>
-
-            <!-- Блок керування накопиченою сумою для CSS-прогрес-барів (Практична №12) -->
-            <div class="savings-box">
-                <label for="saved-input" class="savings-label">💰 Накопичено на купівлю (грн):</label>
-                <input
-                    type="number"
-                    id="saved-input"
-                    v-model.number="savedAmount"
-                    min="0"
-                    step="100"
-                    class="savings-input"
-                >
-                <div class="savings-quick-btns">
-                    <button type="button" class="btn-quick-save" @click="addSavings(500)">+500 грн</button>
-                    <button type="button" class="btn-quick-save" @click="addSavings(1000)">+1000 грн</button>
-                    <button type="button" class="btn-quick-reset" @click="resetSavings">Скинути</button>
-                </div>
-
-                <div class="overall-progress-wrap">
-                    <div class="progress-header">
-                        <span>Загальний прогрес</span>
-                        <span>{{ overallPercent }}%</span>
-                    </div>
-                    <div class="progress-track">
-                        <div
-                            class="progress-fill"
-                            :class="{ 'is-complete': overallPercent >= 100 }"
-                            :style="{ width: overallPercent + '%' }"
-                        ></div>
-                    </div>
-                </div>
-            </div>
-        </aside>
-    </div>
+    <!-- Контейнер сторінки SPA, у який рендеряться всі view-функції -->
+    <main id="app" class="app-container"></main>
 
     <footer class="site-footer">
         <p>&copy; 2026 Список бажань. Автор: Кльован Роман. Навчальний проєкт КПІ (ФІОТ)</p>
