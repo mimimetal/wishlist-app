@@ -1,4 +1,4 @@
-const API_URL = 'https://jsonplaceholder.typicode.com/todos?userId=2';
+const API_URL = '/api/wishes';
 const LS_KEY = 'wishlist_items_backup';
 const LS_MIGRATED_KEY = 'wishlist_migrated_to_idb';
 const LS_SAVED_AMOUNT_KEY = 'wishlist_saved_amount';
@@ -108,7 +108,6 @@ function calcProgress(price, purchased) {
   return Math.min(100, Math.round((Math.max(0, savedAmount) / price) * 100));
 }
 
-// Повторно використовувана функція рендеру картки бажання (Практикум 7 + 12 + 13)
 function createWishCardElement(wish) {
   const article = document.createElement('article');
   article.className = 'wish-card';
@@ -158,10 +157,6 @@ function createWishCardElement(wish) {
   return article;
 }
 
-// ============================================================================
-// Практична робота №13: Таблиця маршрутів SPA (Варіант 7 — hash-based роутинг)
-// Маршрути: '/' (усі бажання), '/wishes/:id' (деталі товару), '/purchased' (куплені)
-// ============================================================================
 const routes = [
   { path: '/', view: renderHome },
   { path: '/wishes/:id', view: renderWishDetail },
@@ -199,7 +194,6 @@ function updateActiveNavLink(currentPath) {
   });
 }
 
-// Маршрут 1: Головна сторінка '/' — форма + повний список бажань + підсумок
 async function renderHome() {
   const appContainer = document.getElementById('app');
   const wishes = await ensureSeedData();
@@ -239,7 +233,7 @@ async function renderHome() {
         <section class="wishes-section">
           <div class="section-header-row">
             <h2>Мої бажання (${wishes.length})</h2>
-            <button type="button" id="btn-api-import" class="btn-reload">🔄 Імпортувати з API</button>
+            <button type="button" id="btn-api-import" class="btn-reload">🔄 Завантажити з Node-сервера</button>
           </div>
           <div id="api-status"></div>
           <div id="wishlist" class="wishlist-grid"></div>
@@ -273,7 +267,6 @@ async function renderHome() {
 
   attachCardHandlers(grid, renderHome);
 
-  // Обробка додавання нового бажання
   document.getElementById('wish-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const title = document.getElementById('wish-title').value.trim();
@@ -297,7 +290,6 @@ async function renderHome() {
     await renderHome();
   });
 
-  // Керування накопиченою сумою
   const savedInput = document.getElementById('saved-input');
   savedInput.addEventListener('change', async () => {
     savedAmount = Math.max(0, Number(savedInput.value) || 0);
@@ -319,33 +311,35 @@ async function renderHome() {
     await renderHome();
   });
 
-  // Імпорт з API
   document.getElementById('btn-api-import').addEventListener('click', async () => {
     const statusBox = document.getElementById('api-status');
     try {
-      const res = await fetch(API_URL);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const apiWishes = data.slice(0, 6).map((item, idx) => ({
-        id: item.id,
-        title: item.title.charAt(0).toUpperCase() + item.title.slice(1),
-        price: (idx + 1) * 650,
-        priority: item.completed ? 'низький' : idx % 2 === 0 ? 'високий' : 'середній',
-        url: '',
-        purchased: item.completed
-      }));
-      for (const w of apiWishes) {
-        await putWishToDB(w);
+      const response = await fetch(API_URL);
+      if (!response.ok) {
+        throw new Error(`HTTP статус: ${response.status}`);
       }
+      const serverWishes = await response.json();
+
+      for (const item of serverWishes) {
+        await putWishToDB({
+          id: item.id,
+          title: item.title,
+          price: Number(item.price),
+          priority: item.priority || 'середній',
+          url: item.url || '',
+          purchased: Boolean(item.purchased)
+        });
+      }
+
       saveToLocalStorage(await getAllWishesFromDB());
       await renderHome();
     } catch (err) {
-      statusBox.innerHTML = '<div class="status-message status-error">⚠️ Список бажань недоступний офлайн</div>';
+      statusBox.innerHTML = '<div class="status-message status-error">⚠️ Локальний сервер недоступний. Перевірте запуск node server.js</div>';
+      console.error('Помилка завантаження з Node-сервера:', err);
     }
   });
 }
 
-// Маршрут 2: Сторінка деталей товару '/wishes/:id' (Варіант 7: price, url, статус)
 async function renderWishDetail(params) {
   const appContainer = document.getElementById('app');
   const wishes = await ensureSeedData();
@@ -416,7 +410,6 @@ async function renderWishDetail(params) {
   });
 }
 
-// Маршрут 3: Сторінка-фільтр куплених товарів '/purchased' (purchased: true)
 async function renderPurchased() {
   const appContainer = document.getElementById('app');
   const wishes = await ensureSeedData();
@@ -450,7 +443,6 @@ async function renderPurchased() {
   }
 }
 
-// Обробка неіснуючого маршруту (сторінка 404)
 function renderNotFound() {
   const appContainer = document.getElementById('app');
   appContainer.innerHTML = `
@@ -464,7 +456,6 @@ function renderNotFound() {
   `;
 }
 
-// Спільний делегований обробник дій усередині карток (чекбокс та видалення)
 function attachCardHandlers(container, rerenderCallback) {
   container.addEventListener('change', async (event) => {
     if (!event.target.classList.contains('js-toggle-purchased')) return;
@@ -489,7 +480,6 @@ function attachCardHandlers(container, rerenderCallback) {
   });
 }
 
-// Головна функція роутера
 async function router() {
   const rawHash = location.hash.slice(1);
   const path = rawHash || '/';
@@ -503,7 +493,6 @@ async function router() {
   }
 }
 
-// Перехоплення кліків за внутрішніми посиланнями з атрибутом data-link
 document.addEventListener('click', (event) => {
   const link = event.target.closest('a[data-link]');
   if (!link) return;
@@ -517,7 +506,6 @@ document.addEventListener('click', (event) => {
   }
 });
 
-// Обробка навігації браузера («Назад» / «Вперед» та перше завантаження)
 window.addEventListener('hashchange', router);
 window.addEventListener('DOMContentLoaded', () => {
   if (!location.hash) {
