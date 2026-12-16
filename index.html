@@ -3,9 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Список бажань (Vue 3)</title>
+    <title>Список бажань (IndexedDB + Vue 3)</title>
     <link rel="stylesheet" href="css/style.css">
-    <!-- Крок 2: Підключення Vue 3 через CDN без збірки -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="js/app.js" defer></script>
 </head>
@@ -15,10 +14,8 @@
         <h1>Список бажань</h1>
     </header>
 
-    <!-- Кореневий контейнер застосунку Vue 3 -->
     <div id="app" class="app-layout">
         <main>
-            <!-- Секція 1: Форма додавання нового бажання через @submit.prevent -->
             <section class="form-section">
                 <h2>Додати бажання</h2>
                 <form @submit.prevent="addWish">
@@ -29,6 +26,10 @@
                     <div class="form-group">
                         <label for="wish-price">Ціна (грн)</label>
                         <input type="number" id="wish-price" v-model.number="newPrice" required min="0" placeholder="1500">
+                    </div>
+                    <div class="form-group">
+                        <label for="wish-url">Посилання на товар (необов'язково)</label>
+                        <input type="url" id="wish-url" v-model.trim="newUrl" placeholder="https://rozetka.com.ua/...">
                     </div>
                     <div class="form-group">
                         <label for="wish-priority">Пріоритет:</label>
@@ -42,40 +43,41 @@
                 </form>
             </section>
 
-            <!-- Секція 2: Список збережених бажань (компонентний підхід) -->
             <section class="wishes-section">
                 <div class="section-header-row">
                     <h2>Мої бажання</h2>
                     <button type="button" class="btn-reload" :disabled="isLoading" @click="loadFromAPI">
-                        🔄 Оновити з сервера
+                        🔄 Імпортувати з API
                     </button>
                 </div>
 
-                <!-- Індикація стану завантаження або помилки API -->
                 <div v-if="isLoading" class="status-message status-loading">
-                    ⏳ Завантаження списку бажань із сервера...
+                    ⏳ Завантаження даних...
                 </div>
                 <div v-else-if="errorMessage" class="status-message status-error">
                     ⚠️ {{ errorMessage }}
                 </div>
+                <div v-else-if="infoMessage" class="status-message status-info">
+                    💾 {{ infoMessage }}
+                </div>
 
-                <!-- Крок 5: Декларативний рендер циклом v-for з :key="wish.id" -->
                 <div id="wishlist" class="wishlist-grid">
                     <wish-item
                         v-for="wish in wishes"
                         :key="wish.id"
                         :id="wish.id"
-                        :name="wish.name"
+                        :item-title="wish.title"
                         :price="wish.price"
                         :priority="wish.priority"
+                        :url="wish.url"
                         :purchased="wish.purchased"
                         @toggle="toggleWish"
+                        @remove="removeWish"
                     ></wish-item>
                 </div>
             </section>
         </main>
 
-        <!-- Блок підсумку з автоматичним перерахунком через computed -->
         <aside class="summary-aside">
             <h2>Підсумок</h2>
             <p>Загальна вартість бажань: <strong>{{ totalPrice }} грн</strong></p>

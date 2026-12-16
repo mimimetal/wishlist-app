@@ -11,7 +11,7 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
-  color: #2c2523; /* Контраст із фоном #faf6f0 становить ~13:1 (WCAG AA/AAA пройдено) */
+  color: #2c2523;
   background-color: #faf6f0;
 }
 
@@ -25,7 +25,7 @@ img {
    ========================================== */
 .site-header {
   background-color: #e8a598;
-  color: #ffffff; /* Контраст із фоном #e8a598 становить 4.6:1 (WCAG AA пройдено) */
+  color: #ffffff;
   padding: 24px;
   text-align: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -45,7 +45,9 @@ img {
   background-color: #eee5de;
 }
 
-
+/* ==========================================
+   3. Базовий (Мобільний) Макет — Mobile First (<600px)
+   ========================================== */
 .app-layout {
   max-width: 1100px;
   margin: 0 auto;
@@ -90,6 +92,7 @@ label {
 
 input[type="text"],
 input[type="number"],
+input[type="url"],
 select {
   width: 100%;
   padding: 10px 12px;
@@ -106,7 +109,6 @@ select:focus {
   border-color: #c86d5e;
   box-shadow: 0 0 0 3px rgba(200, 109, 94, 0.25);
 }
-
 
 .btn-submit {
   width: 100%;
@@ -163,7 +165,6 @@ select:focus {
   font-weight: 500;
 }
 
-
 .wish-price {
   margin: 0;
   color: #b54f40;
@@ -171,7 +172,6 @@ select:focus {
   font-weight: 700;
 }
 
-/* Позначення пріоритету (статичні бейджі) */
 .wish-priority {
   margin: 0;
   font-size: 0.85rem;
@@ -182,7 +182,6 @@ select:focus {
   font-weight: 600;
 }
 
-/* Колірні індикатори пріоритету */
 .priority-high {
   background-color: #fde8e5;
   color: #b54f40;
@@ -197,35 +196,6 @@ select:focus {
   background-color: #eaf4ed;
   color: #2d6a4f;
 }
-
-
-.card-priority-select {
-  width: auto;
-  padding: 4px 10px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  align-self: flex-start;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.card-priority-select.priority-high {
-  background-color: #fde8e5;
-  color: #b54f40;
-}
-
-.card-priority-select.priority-medium {
-  background-color: #fef3e2;
-  color: #b26a00;
-}
-
-.card-priority-select.priority-low {
-  background-color: #eaf4ed;
-  color: #2d6a4f;
-}
-
 
 .section-header-row {
   display: flex;
@@ -266,7 +236,6 @@ select:focus {
   cursor: not-allowed;
 }
 
-/* Блок повідомлень про стан завантаження / помилки */
 .status-message {
   margin-bottom: 16px;
   font-weight: 600;
@@ -289,7 +258,14 @@ select:focus {
   border-left: 4px solid #b54f40;
 }
 
-/* Стиль для вже придбаних товарів із API (completed: true) */
+.status-info {
+  color: #2d6a4f;
+  background-color: #eaf4ed;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border-left: 4px solid #2d6a4f;
+}
+
 .wish-card.is-purchased {
   opacity: 0.78;
   background-color: #f4f7f5;
@@ -301,17 +277,66 @@ select:focus {
   color: #594e49;
 }
 
-.purchased-badge {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #2d6a4f;
-  background-color: #eaf4ed;
-  padding: 2px 8px;
-  border-radius: 6px;
+.purchased-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2c2523;
+  margin-top: 4px;
+  user-select: none;
+}
+
+.purchased-checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #2d6a4f;
+  cursor: pointer;
+}
+
+/* ==========================================
+   Стилі для Практичної роботи №11 (Посилання та кнопка видалення)
+   ========================================== */
+.wish-link {
+  font-size: 0.85rem;
+  color: #b54f40;
+  text-decoration: underline;
+  font-weight: 500;
   align-self: flex-start;
 }
 
-/* Мобільний aside (виділена сума) */
+.wish-link:hover {
+  color: #9a3f32;
+}
+
+.btn-delete {
+  margin-top: auto;
+  align-self: flex-start;
+  background-color: transparent;
+  color: #8c7b75;
+  border: 1px solid #dcd0ca;
+  padding: 5px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-delete:hover {
+  background-color: #fde8e5;
+  color: #b54f40;
+  border-color: #e8a598;
+}
+
+.purchased-stats {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: #594e49;
+}
+
 .summary-aside {
   background-color: #f7ebe6;
   border: 1px solid #ebdcd5;
@@ -367,29 +392,4 @@ select:focus {
     position: sticky;
     top: 24px;
   }
-
-  .purchased-checkbox-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #2c2523;
-  margin-top: 4px;
-  user-select: none;
-}
-
-.purchased-checkbox-label input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: #2d6a4f;
-  cursor: pointer;
-}
-
-.purchased-stats {
-  margin-top: 10px;
-  font-size: 0.9rem;
-  color: #594e49;
-}
 }
