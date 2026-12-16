@@ -1,6 +1,7 @@
 const API_URL = 'https://jsonplaceholder.typicode.com/todos?userId=2';
 const LS_KEY = 'wishlist_items_backup';
 const LS_MIGRATED_KEY = 'wishlist_migrated_to_idb';
+const LS_SAVED_AMOUNT_KEY = 'wishlist_saved_amount';
 const DB_NAME = 'WishlistDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'wishes';
@@ -88,7 +89,8 @@ const WishItem = {
     price: { type: Number, required: true },
     priority: { type: String, required: true },
     url: { type: String, default: '' },
-    purchased: { type: Boolean, default: false }
+    purchased: { type: Boolean, default: false },
+    savedAmount: { type: Number, default: 0 }
   },
   emits: ['toggle', 'remove'],
   computed: {
@@ -96,6 +98,15 @@ const WishItem = {
       if (this.priority === 'високий') return 'priority-high';
       if (this.priority === 'середній') return 'priority-medium';
       return 'priority-low';
+    },
+    // Розрахунок відсотка накопичення для прогрес-бару (Практична №12)
+    progressPercent() {
+      if (this.purchased || this.price <= 0) return 100;
+      const ratio = (Math.max(0, this.savedAmount) / this.price) * 100;
+      return Math.min(100, Math.round(ratio));
+    },
+    isReadyToBuy() {
+      return !this.purchased && this.progressPercent >= 100;
     }
   },
   template: `
@@ -109,6 +120,21 @@ const WishItem = {
     >
       <h3>{{ itemTitle }}</h3>
       <p class="wish-price">{{ price }} грн</p>
+
+      <!-- Прогрес-бар «Накопичено на купівлю» із плавним CSS transition -->
+      <div class="wish-progress-section">
+        <div class="progress-header">
+          <span>Накопичено: {{ progressPercent }}%</span>
+          <span v-if="isReadyToBuy" class="progress-ready-badge">Можна купувати!</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            :class="{ 'is-complete': progressPercent >= 100 }"
+            :style="{ width: progressPercent + '%' }"
+          ></div>
+        </div>
+      </div>
 
       <a v-if="url" :href="url" target="_blank" rel="noopener noreferrer" class="wish-link">
         🔗 Переглянути в магазині
@@ -139,8 +165,10 @@ const app = Vue.createApp({
     WishItem
   },
   data() {
+    const storedSavings = Number(localStorage.getItem(LS_SAVED_AMOUNT_KEY));
     return {
       wishes: [],
+      savedAmount: !Number.isNaN(storedSavings) && storedSavings > 0 ? storedSavings : 2500,
       newTitle: '',
       newPrice: null,
       newUrl: '',
@@ -150,18 +178,35 @@ const app = Vue.createApp({
       infoMessage: ''
     };
   },
+  watch: {
+    savedAmount(newVal) {
+      const safeVal = Math.max(0, Number(newVal) || 0);
+      localStorage.setItem(LS_SAVED_AMOUNT_KEY, String(safeVal));
+    }
+  },
   computed: {
     totalPrice() {
       return this.wishes.reduce((sum, item) => sum + item.price, 0);
     },
     purchasedCount() {
       return this.wishes.filter(item => item.purchased).length;
+    },
+    overallPercent() {
+      if (this.totalPrice <= 0) return 100;
+      const ratio = (Math.max(0, Number(this.savedAmount) || 0) / this.totalPrice) * 100;
+      return Math.min(100, Math.round(ratio));
     }
   },
   async mounted() {
     await this.initStorage();
   },
   methods: {
+    addSavings(amount) {
+      this.savedAmount = (Number(this.savedAmount) || 0) + amount;
+    },
+    resetSavings() {
+      this.savedAmount = 0;
+    },
     async initStorage() {
       this.isLoading = true;
       this.errorMessage = '';

@@ -1,7 +1,4 @@
-﻿/* ==========================================
-   1. Глобальний скид (Reset) та Box Model
-   ========================================== */
-*,
+﻿*,
 *::before,
 *::after {
   box-sizing: border-box;
@@ -20,9 +17,6 @@ img {
   height: auto;
 }
 
-/* ==========================================
-   2. Шапка та Підвал
-   ========================================== */
 .site-header {
   background-color: #e8a598;
   color: #ffffff;
@@ -45,9 +39,6 @@ img {
   background-color: #eee5de;
 }
 
-/* ==========================================
-   3. Базовий (Мобільний) Макет — Mobile First (<600px)
-   ========================================== */
 .app-layout {
   max-width: 1100px;
   margin: 0 auto;
@@ -78,7 +69,6 @@ section h2 {
   padding-bottom: 8px;
 }
 
-/* Форма додавання */
 .form-group {
   margin-bottom: 14px;
 }
@@ -135,11 +125,22 @@ select:focus {
   box-shadow: 0 2px 4px rgba(181, 79, 64, 0.2);
 }
 
-/* Мобільна сітка карток — 1 колонка */
 .wishlist-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
+}
+
+/* Плавна поява карток через @keyframes */
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .wish-card {
@@ -150,6 +151,7 @@ select:focus {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  animation: cardFadeIn 0.35s ease-out;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -296,9 +298,6 @@ select:focus {
   cursor: pointer;
 }
 
-/* ==========================================
-   Стилі для Практичної роботи №11 (Посилання та кнопка видалення)
-   ========================================== */
 .wish-link {
   font-size: 0.85rem;
   color: #b54f40;
@@ -331,6 +330,130 @@ select:focus {
   border-color: #e8a598;
 }
 
+/* ==========================================================================
+   Практична робота №12: CSS-анімація прогрес-бару «Накопичено на купівлю»
+   ========================================================================== */
+@keyframes pulseReady {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(45, 106, 79, 0);
+  }
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 8px rgba(45, 106, 79, 0.45);
+  }
+}
+
+.wish-progress-section {
+  margin: 4px 0;
+  padding: 8px 10px;
+  background-color: #faf6f0;
+  border-radius: 8px;
+  border: 1px solid #efe4dc;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #594e49;
+  margin-bottom: 5px;
+}
+
+.progress-ready-badge {
+  color: #2d6a4f;
+  background-color: #eaf4ed;
+  padding: 1px 6px;
+  border-radius: 6px;
+  animation: pulseReady 1.5s ease-in-out infinite;
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background-color: #e8dcd5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background-color: #c86d5e;
+  border-radius: 999px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
+}
+
+.progress-fill.is-complete {
+  background-color: #2d6a4f;
+}
+
+/* Блок керування накопиченнями в сайдбарі */
+.savings-box {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e4d3ca;
+  text-align: left;
+}
+
+.savings-label {
+  font-size: 0.9rem;
+  color: #2c2523;
+  margin-bottom: 6px;
+}
+
+.savings-input {
+  background-color: #ffffff;
+  font-weight: 700;
+  color: #2d6a4f;
+  margin-bottom: 8px;
+}
+
+.savings-quick-btns {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.btn-quick-save,
+.btn-quick-reset {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-quick-save {
+  background-color: #eaf4ed;
+  color: #2d6a4f;
+  border: 1px solid #b7d8c4;
+}
+
+.btn-quick-save:hover {
+  background-color: #2d6a4f;
+  color: #ffffff;
+}
+
+.btn-quick-reset {
+  background-color: #ffffff;
+  color: #8c7b75;
+  border: 1px solid #dcd0ca;
+}
+
+.btn-quick-reset:hover {
+  background-color: #fde8e5;
+  color: #b54f40;
+}
+
+.overall-progress-wrap {
+  margin-top: 8px;
+}
+
 .purchased-stats {
   margin-top: 10px;
   font-size: 0.9rem;
@@ -358,9 +481,6 @@ select:focus {
   margin-top: 6px;
 }
 
-/* ==========================================
-   4. Планшетний макет (Breakpoint ≥ 600px)
-   ========================================== */
 @media (min-width: 600px) {
   .wishlist-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -372,9 +492,6 @@ select:focus {
   }
 }
 
-/* ==========================================
-   5. Десктопний макет (Breakpoint ≥ 1024px)
-   ========================================== */
 @media (min-width: 1024px) {
   .wishlist-grid {
     grid-template-columns: repeat(3, 1fr);

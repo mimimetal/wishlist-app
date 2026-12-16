@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Список бажань (IndexedDB + Vue 3)</title>
+    <title>Список бажань (CSS Анімація + IndexedDB)</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="js/app.js" defer></script>
@@ -71,6 +71,7 @@
                         :priority="wish.priority"
                         :url="wish.url"
                         :purchased="wish.purchased"
+                        :saved-amount="savedAmount"
                         @toggle="toggleWish"
                         @remove="removeWish"
                     ></wish-item>
@@ -82,6 +83,38 @@
             <h2>Підсумок</h2>
             <p>Загальна вартість бажань: <strong>{{ totalPrice }} грн</strong></p>
             <p class="purchased-stats">Придбано: {{ purchasedCount }} з {{ wishes.length }}</p>
+
+            <!-- Блок керування накопиченою сумою для CSS-прогрес-барів (Практична №12) -->
+            <div class="savings-box">
+                <label for="saved-input" class="savings-label">💰 Накопичено на купівлю (грн):</label>
+                <input
+                    type="number"
+                    id="saved-input"
+                    v-model.number="savedAmount"
+                    min="0"
+                    step="100"
+                    class="savings-input"
+                >
+                <div class="savings-quick-btns">
+                    <button type="button" class="btn-quick-save" @click="addSavings(500)">+500 грн</button>
+                    <button type="button" class="btn-quick-save" @click="addSavings(1000)">+1000 грн</button>
+                    <button type="button" class="btn-quick-reset" @click="resetSavings">Скинути</button>
+                </div>
+
+                <div class="overall-progress-wrap">
+                    <div class="progress-header">
+                        <span>Загальний прогрес</span>
+                        <span>{{ overallPercent }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill"
+                            :class="{ 'is-complete': overallPercent >= 100 }"
+                            :style="{ width: overallPercent + '%' }"
+                        ></div>
+                    </div>
+                </div>
+            </div>
         </aside>
     </div>
 
